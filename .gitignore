@@ -1,0 +1,11 @@
+node_modules/
+dist/
+packages/server/static/
+*.log
+.DS_Store
+.env
+.env.local
+.vite/
+*.tsbuildinfo
+fixtures/
+.tmp/

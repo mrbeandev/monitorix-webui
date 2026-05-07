@@ -1,0 +1,64 @@
+{
+  "name": "monitorix-webui",
+  "version": "0.1.0",
+  "description": "Interactive web UI for Monitorix. Reads RRD files directly via rrdtool, serves a React + Tailwind dashboard with live charts, summary cards, and auto-discovered modules.",
+  "keywords": [
+    "monitorix",
+    "rrdtool",
+    "rrd",
+    "monitoring",
+    "system-monitoring",
+    "server-monitoring",
+    "dashboard",
+    "metrics",
+    "observability",
+    "linux",
+    "sysadmin",
+    "interactive-charts",
+    "apexcharts",
+    "tailwindcss"
+  ],
+  "type": "module",
+  "bin": {
+    "monitorix-webui": "bin/monitorix-webui"
+  },
+  "files": [
+    "dist",
+    "bin",
+    "static",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsx watch src/cli.ts",
+    "start": "node dist/cli.js",
+    "typecheck": "tsc --noEmit",
+    "sync-readme": "cp ../../README.md README.md && cp ../../LICENSE LICENSE",
+    "prepublishOnly": "npm run sync-readme && npm run typecheck && npm run build"
+  },
+  "dependencies": {
+    "@hono/node-server": "^1.13.7",
+    "hono": "^4.6.13"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsup": "^8.3.5",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "homepage": "https://github.com/mrbeandev/monitorix-webui#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mrbeandev/monitorix-webui.git",
+    "directory": "packages/server"
+  },
+  "bugs": {
+    "url": "https://github.com/mrbeandev/monitorix-webui/issues"
+  },
+  "author": "MrBeanDev",
+  "license": "MIT"
+}

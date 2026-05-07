@@ -1,0 +1,27 @@
+{
+  "name": "monitorix-webui-monorepo",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Monorepo for monitorix-webui — interactive Monitorix dashboard.",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build:webui": "npm -w @monitorix-webui/webui run build",
+    "build:server": "npm -w monitorix-webui run build",
+    "build": "npm run build:webui && npm run build:server",
+    "dev:server": "npm -w monitorix-webui run dev",
+    "dev:webui": "npm -w @monitorix-webui/webui run dev",
+    "typecheck": "npm -w monitorix-webui run typecheck && npm -w @monitorix-webui/webui run typecheck",
+    "start": "node packages/server/dist/cli.js",
+    "clean": "rm -rf packages/*/dist packages/server/static && find packages -name node_modules -type d -prune -exec rm -rf {} +"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mrbeandev/monitorix-webui.git"
+  },
+  "license": "MIT"
+}
