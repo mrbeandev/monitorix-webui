@@ -28,6 +28,8 @@ Monitorix ships static PNG graphs by design. They're great, but you can't zoom, 
 - **`rrdtool` binary** in `PATH` (already installed if you're running Monitorix)
 - Read access to the Monitorix data directory (run as the `monitorix` user, or as a member of its group)
 
+> Default port is **8088**. Port 8080 is intentionally avoided — Monitorix's built-in `httpd_builtin` daemon listens on 8080 by default.
+
 ## Install / run
 
 ```bash
@@ -45,12 +47,12 @@ npx monitorix-webui --port 9000 --auth admin:s3cret
 npx monitorix-webui \
   --conf /etc/monitorix/monitorix.conf \
   --rrd-path /var/lib/monitorix \
-  --port 8080
+  --port 8088
 
 # All env vars
 MONITORIX_CONF=/etc/monitorix/monitorix.conf \
 MONITORIX_RRD_PATH=/var/lib/monitorix \
-PORT=8080 BASIC_AUTH=admin:s3cret \
+PORT=8088 BASIC_AUTH=admin:s3cret \
 npx monitorix-webui
 ```
 
@@ -60,7 +62,7 @@ npx monitorix-webui
 |----------------------|----------------------|--------------------------------------|
 | `--rrd-path <dir>`   | `MONITORIX_RRD_PATH` | (read from monitorix.conf `base_lib`) |
 | `--conf <file>`      | `MONITORIX_CONF`     | `/etc/monitorix/monitorix.conf`      |
-| `--port <n>`         | `PORT`               | `8080`                               |
+| `--port <n>`         | `PORT`               | `8088`                               |
 | `--host <addr>`      | `HOST`               | `0.0.0.0`                            |
 | `--base-path <p>`    | `BASE_PATH`          | `/`                                  |
 | `--auth <user:pass>` | `BASIC_AUTH`         | (none)                               |
@@ -74,12 +76,12 @@ npx monitorix-webui
 Mount it under a sub-path behind nginx, Caddy, or anything else:
 
 ```bash
-monitorix-webui --base-path /monitorix-ui --port 8080
+monitorix-webui --base-path /monitorix-ui --port 8088
 ```
 
 ```nginx
 location /monitorix-ui/ {
-    proxy_pass http://127.0.0.1:8080;
+    proxy_pass http://127.0.0.1:8088;
     proxy_set_header Host $host;
     proxy_set_header X-Forwarded-Proto $scheme;
 }
@@ -97,7 +99,7 @@ Requires=monitorix.service
 [Service]
 User=monitorix
 Group=monitorix
-ExecStart=/usr/bin/npx -y monitorix-webui --port 8080 --auth admin:CHANGEME
+ExecStart=/usr/bin/npx -y monitorix-webui --port 8088 --auth admin:CHANGEME
 Restart=on-failure
 RestartSec=5
 
@@ -155,10 +157,10 @@ git clone https://github.com/mrbeandev/monitorix-webui
 cd monitorix-webui
 npm install
 
-# Backend on :8080
+# Backend on :8088
 npm run dev:server -- --conf /etc/monitorix/monitorix.conf
 
-# Frontend with HMR on :5173 (proxies /api to :8080)
+# Frontend with HMR on :5173 (proxies /api to :8088)
 npm run dev:webui
 
 # Production build (webui → packages/server/static, server → dist/)

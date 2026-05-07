@@ -13,7 +13,7 @@ Usage:
 Options:
   --rrd-path <dir>     RRD files directory      [env MONITORIX_RRD_PATH]    (default: read from monitorix.conf base_lib)
   --conf <file>        monitorix.conf path      [env MONITORIX_CONF]        (default /etc/monitorix/monitorix.conf)
-  --port <n>           HTTP port                [env PORT]                  (default 8080)
+  --port <n>           HTTP port                [env PORT]                  (default 8088)
   --host <addr>        Bind address             [env HOST]                  (default 0.0.0.0)
   --base-path <p>      Mount under sub-path     [env BASE_PATH]             (default /)
   --auth <user:pass>   HTTP basic auth          [env BASIC_AUTH]
@@ -68,7 +68,7 @@ function buildConfig(args: Partial<Config>, env: Partial<Config>): Config {
   const cfg: Config = {
     rrdPath: args.rrdPath ?? env.rrdPath,
     confPath: args.confPath ?? env.confPath ?? '/etc/monitorix/monitorix.conf',
-    port: args.port ?? env.port ?? 8080,
+    port: args.port ?? env.port ?? 8088,
     host: args.host ?? env.host ?? '0.0.0.0',
     basePath: args.basePath ?? env.basePath ?? '/',
     basicAuth: args.basicAuth ?? env.basicAuth ?? null,
