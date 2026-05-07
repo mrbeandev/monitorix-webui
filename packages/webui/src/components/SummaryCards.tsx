@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
-import { api } from '../lib/api';
-import { formatValue } from '../lib/time';
-import type { CatalogModule } from '../lib/types';
+import { api } from '@/lib/api';
+import { formatValue } from '@/lib/time';
+import type { CatalogModule } from '@/lib/types';
 
 interface Props {
   module: CatalogModule;
@@ -47,15 +47,17 @@ export default function SummaryCards({ module, refreshSec }: Props) {
   if (!module.summary?.length) return null;
 
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+    <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-5">
       {module.summary.map((s) => {
         const v = latestByDs[s.ds];
         return (
-          <div key={s.ds} className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-3">
-            <div className="text-[11px] uppercase tracking-wider text-zinc-500">{s.label}</div>
-            <div className="mt-1 font-mono text-lg text-zinc-100">
+          <div key={s.ds} className="rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] p-2.5 sm:p-3">
+            <div className="text-[10px] sm:text-[11px] uppercase tracking-wider text-[var(--color-muted-foreground)]">
+              {s.label}
+            </div>
+            <div className="mt-1 font-mono text-base sm:text-lg text-[var(--color-foreground)]">
               {loading && v === undefined ? (
-                <Loader2 className="h-4 w-4 animate-spin text-zinc-600" />
+                <Loader2 className="h-4 w-4 animate-spin opacity-60" />
               ) : (
                 formatValue(v ?? null, s.format, s.unit)
               )}

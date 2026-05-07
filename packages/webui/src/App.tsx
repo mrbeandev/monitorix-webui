@@ -1,21 +1,29 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle } from 'lucide-react';
-import Header from './components/Header';
-import Sidebar from './components/Sidebar';
-import ChartCard from './components/ChartCard';
-import SummaryCards from './components/SummaryCards';
-import TimeRangePicker from './components/TimeRangePicker';
-import { useCatalog } from './hooks/useCatalog';
-import { DEFAULT_RANGE } from './lib/time';
-import type { TimeRange } from './lib/types';
+import Header from '@/components/Header';
+import SidebarContent from '@/components/SidebarContent';
+import ChartCard from '@/components/ChartCard';
+import SummaryCards from '@/components/SummaryCards';
+import TimeRangePicker from '@/components/TimeRangePicker';
+import { ThemeProvider } from '@/components/theme-provider';
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetDescription,
+} from '@/components/ui/sheet';
+import { useCatalog } from '@/hooks/useCatalog';
+import { DEFAULT_RANGE } from '@/lib/time';
+import type { TimeRange } from '@/lib/types';
 
-export default function App() {
+function AppShell() {
   const { catalog, system, error, loading } = useCatalog();
   const [selected, setSelected] = useState<string | null>(null);
   const [range, setRange] = useState<TimeRange>(DEFAULT_RANGE);
   const [refreshSec, setRefreshSec] = useState<number>(60);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  // pick first available module after catalog loads
   useEffect(() => {
     if (!catalog || selected) return;
     for (const cat of catalog.categories) {
@@ -41,43 +49,66 @@ export default function App() {
     return null;
   }, [catalog, selected]);
 
+  const handleSelect = (name: string) => {
+    setSelected(name);
+    setSidebarOpen(false);
+  };
+
   return (
-    <div className="flex h-full flex-col">
-      <Header system={system} />
+    <div className="flex h-full flex-col bg-[var(--color-background)] text-[var(--color-foreground)]">
+      <Header system={system} onOpenSidebar={() => setSidebarOpen(true)} />
+
       <div className="flex flex-1 overflow-hidden">
-        <Sidebar catalog={catalog} selected={selected} onSelect={setSelected} />
+        {/* desktop sidebar */}
+        <aside className="hidden md:flex md:w-60 md:shrink-0 md:flex-col md:overflow-y-auto md:border-r md:border-[var(--color-border)] md:bg-[var(--color-card)]/40">
+          <SidebarContent catalog={catalog} selected={selected} onSelect={setSelected} />
+        </aside>
+
+        {/* mobile drawer */}
+        <Sheet open={sidebarOpen} onOpenChange={setSidebarOpen}>
+          <SheetContent side="left" className="flex flex-col p-0">
+            <SheetHeader>
+              <SheetTitle>Modules</SheetTitle>
+              <SheetDescription>Tap a module to view its charts</SheetDescription>
+            </SheetHeader>
+            <div className="flex-1 overflow-y-auto">
+              <SidebarContent catalog={catalog} selected={selected} onSelect={handleSelect} />
+            </div>
+          </SheetContent>
+        </Sheet>
+
         <main className="flex-1 overflow-y-auto">
-          <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6">
+          <div className="mx-auto max-w-7xl px-3 py-4 sm:px-6 sm:py-5">
             {error && (
-              <div className="mb-4 flex items-start gap-2 rounded-lg border border-red-500/30 bg-red-500/5 p-4 text-sm text-red-300">
+              <div className="mb-4 flex items-start gap-2 rounded-lg border border-[var(--color-destructive)]/30 bg-[var(--color-destructive)]/5 p-4 text-sm text-[var(--color-destructive)]">
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
                 <div>
                   <div className="font-medium">Failed to load catalog</div>
-                  <div className="mt-1 font-mono text-xs text-red-400/80">{error}</div>
+                  <div className="mt-1 font-mono text-xs opacity-80">{error}</div>
                 </div>
               </div>
             )}
 
             {loading && !catalog && (
-              <div className="text-sm text-zinc-500">Loading…</div>
+              <div className="text-sm text-[var(--color-muted-foreground)]">Loading…</div>
             )}
 
             {activeModule && (
               <>
-                <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-                  <div>
-                    <h2 className="text-xl font-semibold tracking-tight text-zinc-100">
+                <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
+                  <div className="min-w-0">
+                    <h2 className="text-lg sm:text-xl font-semibold tracking-tight">
                       {activeModule.title}
                     </h2>
-                    <div className="mt-0.5 text-xs text-zinc-500">
+                    <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-[var(--color-muted-foreground)]">
                       <span className="font-mono">{activeModule.name}.rrd</span>
                       {activeModule.tier === 1 && (
-                        <span className="ml-2 rounded bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-medium text-emerald-400 ring-1 ring-emerald-500/30">
+                        <span className="rounded bg-[color-mix(in_oklch,var(--color-success)_15%,transparent)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--color-success)] ring-1 ring-[color-mix(in_oklch,var(--color-success)_30%,transparent)]">
                           curated
                         </span>
                       )}
                       {activeModule.tier === 2 && (
-                        <span className="ml-2 rounded bg-zinc-700/40 px-1.5 py-0.5 text-[10px] font-medium text-zinc-400 ring-1 ring-zinc-700/50">
+                        <span className="rounded bg-[var(--color-secondary)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--color-muted-foreground)]">
                           auto-discovered
                         </span>
                       )}
@@ -92,14 +123,14 @@ export default function App() {
                 </div>
 
                 {activeModule.summary && activeModule.summary.length > 0 && (
-                  <div className="mb-5">
+                  <div className="mb-4 sm:mb-5">
                     <SummaryCards module={activeModule} refreshSec={refreshSec} />
                   </div>
                 )}
 
                 {activeModule.hasRrd ? (
                   activeModule.charts.length > 0 ? (
-                    <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-3 sm:gap-4 xl:grid-cols-2">
                       {activeModule.charts.map((c) => (
                         <ChartCard
                           key={c.id}
@@ -111,12 +142,12 @@ export default function App() {
                       ))}
                     </div>
                   ) : (
-                    <div className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-6 text-sm text-zinc-500">
+                    <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] p-6 text-sm text-[var(--color-muted-foreground)]">
                       RRD found, but no curated chart spec or auto-discovered DSes match.
                     </div>
                   )
                 ) : (
-                  <div className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-6 text-sm text-zinc-500">
+                  <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] p-6 text-sm text-[var(--color-muted-foreground)]">
                     Module is enabled but {activeModule.name}.rrd is not in {catalog?.baseLib}.
                     <br />
                     Wait a couple of refresh cycles for Monitorix to create it.
@@ -128,5 +159,13 @@ export default function App() {
         </main>
       </div>
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <ThemeProvider>
+      <AppShell />
+    </ThemeProvider>
   );
 }
